@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Support VetNest</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://www.paypal.com/sdk/js?client-id=YOUR_PAYPAL_CLIENT_ID&currency=USD"></script>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; padding: 20px; }
+    .donation-box { max-width: 500px; margin: auto; }
+    .amount-select { padding: 8px; font-size: 16px; }
+    .share-buttons a { margin: 0 5px; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="donation-box">
+    <h1>Support VetNest</h1>
+    <p><strong>Our Mission:</strong> At VetNest, we connect veterans to housing, resources, and community support. Every donation helps us ensure no veteran is left without a place to call home.</p>
+
+    <h2>Total Raised: $<span id="totalRaised">0.00</span></h2>
+
+    <label for="donationAmount">Select Donation Amount:</label>
+    <select id="donationAmount" class="amount-select">
+      <option value="5">$5</option>
+      <option value="10">$10</option>
+      <option value="20">$20</option>
+      <option value="custom">Custom</option>
+    </select>
+
+    <br><br>
+    <div id="paypal-button-container"></div>
+
+    <br>
+    <div class="share-buttons">
+      <p>Share this page:</p>
+      <a href="#" id="share-facebook" target="_blank">Facebook</a>
+      <a href="#" id="share-twitter" target="_blank">X/Twitter</a>
+      <a href="#" id="share-linkedin" target="_blank">LinkedIn</a>
+    </div>
+  </div>
+
+  <script>
+    async function fetchTotalRaised() {
+      const res = await fetch('/api/getTotal');
+      const data = await res.json();
+      document.getElementById('totalRaised').innerText = data.totalRaised || "0.00";
+    }
+    fetchTotalRaised();
+
+    paypal.Buttons({
+      style: { color: 'gold', shape: 'rect', label: 'donate', height: 45 },
+      createOrder: function(data, actions) {
+        let amount = document.getElementById('donationAmount').value;
+        if (amount === 'custom') {
+          amount = prompt("Enter custom donation amount:");
+        }
+        return actions.order.create({ purchase_units: [{ amount: { value: amount } }] });
+      },
+      onApprove: function(data, actions) {
+        return actions.order.capture().then(function(details) {
+          alert('Thank you, ' + details.payer.name.given_name + '! Your donation has been received.');
+          fetchTotalRaised();
+        });
+      }
+    }).render('#paypal-button-container');
+
+    // Social Share Links
+    const url = encodeURIComponent(window.location.href);
+    document.getElementById('share-facebook').href = `https://www.facebook.com/sharer/sharer.php?u=${url}`;
+    document.getElementById('share-twitter').href = `https://twitter.com/intent/tweet?url=${url}&text=Support%20VetNest!`;
+    document.getElementById('share-linkedin').href = `https://www.linkedin.com/sharing/share-offsite/?url=${url}`;
+  </script>
+</body>
+</html>
